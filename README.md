@@ -80,7 +80,7 @@ api-endpoints:
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC_BY_4.0-dce435)](https://creativecommons.org/licenses/by/4.0/)
 [![Releases](https://img.shields.io/github/v/release/digital-cargo/good-practice-eCommerce)](https://github.com/digital-cargo/good-practice-eCommerce/releases)
 
-This repository contains the good practice to implement data exchange in the context of eCommerce air cargo based on the ONE Record standard.
+This repository contains a good practice for implementing ONE Record-based data exchange in the context of eCommerce air cargo.
 
 ## Abstract
 
@@ -1800,7 +1800,7 @@ Issues related to this good practice are tracked on GitHub
 
 ### Maintainers
 
-As there is no operational implementation of this Good Practice. There are currently no maintainers. If you want to implement this, we would kindly ask you to take over ownership of this document.
+Within the DTAC project we were able to do system tests between the multiple parties of this Good Practice. How ever there is no operational implementation in place. There are currently no maintainers. If you want to implement this, we would kindly ask you to take over ownership of this document.
 
 ### Contributors
 
