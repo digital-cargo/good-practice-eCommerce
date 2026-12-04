@@ -139,7 +139,7 @@ A `Shipment` groups cargo transported under a transport contract; a `Waybill` re
 
 A `Piece` represents a physical handling unit. A parcel and a consolidation box may both be Pieces. `Item` describes the goods inside a Piece; `Product` describes the product to which an Item belongs. Physical containment and contractual grouping must remain distinguishable.
 
-`CHA`: Cargo Handling Agent - a specialized agent to manage, process, and secure freight at transportation hubs. They act on behalf of airlines, shipping lines, or operators to facilitate the physical and administrative flow of goods. Can include the ground handling processes. For the use cases described in this good practice, there are two parties (e.g. at Frankfurt Airport) that provide the service in the supply chain. CHA (cargo handling agent) and GHA (ground handling agent) for apron transportation of goods. When needed we split this role further on.
+`CHA`: Cargo Handling Agent - a specialized agent to manage, process, and secure freight at transportation hubs. They act on behalf of airlines, shipping lines, or operators to facilitate the physical and administrative flow of goods. Can include the ground handling processes. For the use cases described in this good practice, there are two parties (e.g. at Frankfurt Airport) that provide the service in the supply chain. CHA (Cargo Handling Agent) and GHA (Ground Handling Agent) for apron transportation of goods. When needed we split this role further on.
 
 **Geographical coverage**
 
@@ -569,7 +569,7 @@ The process starts with the Shipper providing the information on the items to be
  
 The process description for the Shipper is as follows:
  
-1. The Shipper creates the commercial order data for the e-commerce shipment in its WMS / operational system.  
+1. The Shipper creates the commercial order data for the eCommerce shipment in its WMS / operational system.  
    On this basis, the Shipper generates ONE Record `Product`, `Item` and `Piece` logistics objects according to the mappings described above:  
    - Product with description, validated classification where available, and product identifiers;
    - Item with quantity, price, goods weight, identifiers, production and target country;
@@ -913,7 +913,7 @@ The WaybillLO-data can also be provided by the Carrier, but here we follow the e
 
 The subscription flow complements Access Delegation by providing a **publish/subscribe (PUB/SUB) notification mechanism**. While Access Delegation enables Customs to pull data on demand, subscriptions ensure that Customs is **proactively informed** when relevant data changes occur. This allows Customs to react in a timely manner without continuously polling the Shipper’s ONE Record server.
 
-In this model, the **Forwarder acts as the orchestrator** of the process. The Forwarder ensures that Customs is correctly registered as a subscriber to the relevant logistics objects (typically `Piece` objects) hosted on the Shipper’s ONE Record server. This reflects the Forwarder’s operational role in coordinating regulatory compliance while avoiding duplication of data ownership.
+In this model, the **Forwarder acts as the orchestrator** of the process. The Forwarder ensures that Customs is correctly registered as a subscriber to the relevant  (typically `Piece` objects) hosted on the Shipper’s ONE Record server. This reflects the Forwarder’s operational role in coordinating regulatory compliance while avoiding duplication of data ownership.
 
 Once the subscription is accepted, the Shipper publishes notifications for the agreed object or event changes. These notifications are triggers, not a substitute for retrieving the authorized authoritative resources. On receipt, Customs performs GET requests for the Piece and linked objects as needed.
 
@@ -929,7 +929,7 @@ This separation of **notification (push)** and **data retrieval (pull)** improve
 | 2 | Customs or authorized requestor | Submit subscription | `POST /subscriptions` on the Shipper server, identifying topic, subscriber and event types. |
 | 3 | Shipper | Creates SubscriptionRequest | `201 Created` returns the ActionRequest URI. Monitor acceptance; creation alone does not establish an active subscription. |
 | 4 | Shipper | Publishes notifications | Send `POST /notifications` to the subscriber endpoint after acceptance, according to the agreed event types. |
-| 5 | Customs | Pulls required data | Customs retrieves the required data via `GET /logistics-objects/{id}` for the `Piece` and linked logistics objects as needed. |
+| 5 | Customs | Pulls required data | Customs retrieves the required data via `GET /logistics-objects/{id}` for the `Piece` and linked  as needed. |
 
 ---
 
@@ -975,7 +975,7 @@ The example registers Customs as subscriber to a Shipper Piece. It can be submit
 
 Access Delegation allows Customs to retrieve authorized data directly from the Shipper server. The Forwarder is the requestor in this scenario; the Shipper, as holder, decides whether to grant the permissions. The party receiving access is the delegate. The Forwarder cannot unilaterally grant rights to objects it does not control.
 
-Access Delegation is shown here as an example because it represents the **central process step** enabling Customs to retrieve PLACI-relevant data directly from the authoritative source. The same mechanism is **not limited to this use case** and can be applied to other processes and actors wherever controlled, pull-based access to ONE Record logistics objects is required (e.g. security screening, ground handling, regulatory reporting, or partner data sharing).
+Access Delegation is shown here as an example because it represents the **central process step** enabling Customs to retrieve PLACI-relevant data directly from the authoritative source. The same mechanism is **not limited to this use case** and can be applied to other processes and actors wherever controlled, pull-based access to ONE Record  is required (e.g. security screening, ground handling, regulatory reporting, or partner data sharing).
 
 This model reflects common eCommerce and PLACI setups where the PLACI-relevant data is hosted in the pieceLO by the Shipper, but operational responsibility and coordination with Customs sits with the Forwarder.
 
@@ -1161,7 +1161,7 @@ During the process step customs presentation check, the carrier needs to know wh
 
 This is achieved by:
 
-1. Consuming customs `Check` logistics objects  
+1. Consuming customs `Check`   
    Customs creates Check and CheckTotalResult objects for a specific purpose. Separate assessments distinguish the PLACI outcome, inspection requirement and subsequent inspection result; each Check links the Piece actually assessed.
 
 2. Receiving updates via PUB/SUB or pull
@@ -1196,7 +1196,7 @@ This reflects the Forwarder's coordination role while retaining the Shipper as h
 
 #### Recommended subscription topics
 
-Customs data screening is commonly performed at piece level. Therefore the recommended subscription topic is the Shipper’s `Piece` URI(s). Alternatively or additionally, customs could subscribe on `Shipment` or `Waybill` URIs.
+Customs data screening is commonly performed at piecelevel. Therefore the recommended subscription topic is the Shipper’s `Piece` URI(s). Alternatively or additionally, customs could subscribe on `Shipment` or `Waybill` URIs.
 
 Typical event types to include:
 
@@ -1793,14 +1793,14 @@ Special thanks to [Niclas Scheiber](https://github.com/NiclasScheiber) of CHAMP 
 Contributions can be proposed through the [good-practice-eCommerce repository](https://github.com/digital-cargo/good-practice-eCommerce).
 
 ### Issues
-Issues related to this good practice are tracked on GitHub
+Issues related to this good practice are tracked on GitHub.
 
 - [View open issues](https://github.com/digital-cargo/good-practice-eCommerce/issues)
 - [Create a new issue](https://github.com/digital-cargo/good-practice-eCommerce/issues/new)
 
 ### Maintainers
 
-Within the DTAC project we were able to do system tests between the multiple parties of this Good Practice. How ever there is no operational implementation in place. There are currently no maintainers. If you want to implement this, we would kindly ask you to take over ownership of this document.
+The DTAC project conducted system tests involving multiple participants in this good practice. The approach has not yet been implemented in a productive environment. There are currently no designated maintainers. Organizations implementing this good practice are encouraged to contribute to its maintenance and further development
 
 ### Contributors
 
