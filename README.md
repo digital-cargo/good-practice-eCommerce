@@ -2,7 +2,7 @@
 ---
 title: good-practice-eCommerce
 repository: https://github.com/digital-cargo/good-practice-eCommerce
-version: 0.0.1
+version: 1.0.0
 maintainers: 
 - Philipp Billion
 ontologies:
@@ -184,9 +184,9 @@ sequenceDiagram
     Forwarder->>Forwarder: CREATE or PATCH Waybill(MAWB/HAWB), ULDs
        rect rgb(230,245,255)
         Forwarder->>Shipper: POST AccessDelegation request for Customs
-        Shipper->>Forwarder: Request URI; monitor acceptance
+        Shipper->>Forwarder: Request URI, monitor acceptance
         Customs->>Shipper: POST Subscription for Pieces and linked topics
-        Shipper->>Customs: SubscriptionRequest URI; monitor acceptance
+        Shipper->>Customs: SubscriptionRequest URI, monitor acceptance
     end
     deactivate Forwarder
     Forwarder->>CHA: Notification for creation of Waybills, ULDs
@@ -1474,10 +1474,7 @@ Issues related to this good practice are tracked on GitHub
 
 ### Maintainers
 
-The maintainers coordinate ongoing development and quality assurance of this good practice:
-- [Philipp Billion](https://github.com/DrPhilippBillion), Lufthansa Cargo
-- [Oliver Ditz](https://github.com/oditz), Fraunhofer IML 
-
+As there is no operational implementation of this Good Practice. There are currently no maintainers. If you want to implement this, we would kindly ask you to take over ownership of this document.
 
 ### Contributors
 
