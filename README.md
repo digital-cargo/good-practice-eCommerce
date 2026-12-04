@@ -3,12 +3,11 @@
 title: good-practice-eCommerce
 repository: https://github.com/digital-cargo/good-practice-eCommerce
 version: 1.0.0
-maintainers: 
-- Philipp Billion
+maintainers: []
 ontologies:
-- https://onerecord.iata.org/ns/cargo/3.2.0
+- https://onerecord.iata.org/ns/cargo/3.2
 - https://onerecord.iata.org/ns/api/2.2.0
-- https://onerecord.iata.org/ns/code-lists
+- https://onerecord.iata.org/ns/code-lists/1.1.0
 data-classes:
 - https://onerecord.iata.org/ns/cargo#Waybill
 - https://onerecord.iata.org/ns/cargo#Shipment
@@ -24,6 +23,10 @@ data-classes:
 - https://onerecord.iata.org/ns/cargo#Loading
 - https://onerecord.iata.org/ns/cargo#Check
 - https://onerecord.iata.org/ns/cargo#CheckTotalResult
+- https://onerecord.iata.org/ns/cargo#CheckTemplate
+- https://onerecord.iata.org/ns/cargo#ULD
+- https://onerecord.iata.org/ns/cargo#UnitComposition
+- https://onerecord.iata.org/ns/cargo#Composing
 data-properties:
 - https://onerecord.iata.org/ns/cargo#arrivalLocation
 - https://onerecord.iata.org/ns/cargo#departureLocation
@@ -46,6 +49,8 @@ api-endpoints:
   path: /logistics-objects/{logisticsObjectId}
 - method: POST
   path: /logistics-objects
+- method: HEAD
+  path: /logistics-objects/{logisticsObjectId}
 - method: PATCH
   path: /logistics-objects/{logisticsObjectId}
 - method: GET
@@ -118,6 +123,10 @@ This good practice applies ONE Record to eCommerce data sharing from shipper dat
 
 The technical baseline is the [July 2025 ONE Record release](https://iata-cargo.github.io/ONE-Record/2025-07/General/release-note/): API 2.2.0 and Cargo Data Model 3.2.0. Before implementation, agree compatible versions with all participants and check ServerInformation. Later releases may require adaptations.
 
+For reproducible vocabulary checks, the examples use the [Cargo 3.2 ontology](https://github.com/IATA-Cargo/ONE-Record/blob/49e8ac1bfdc24d76fddf307e87f36e381b6941b1/2025-07-standard/Data-Model/IATA-1R-DM-Ontology.ttl), [code lists 1.1.0](https://github.com/IATA-Cargo/ONE-Record/blob/49e8ac1bfdc24d76fddf307e87f36e381b6941b1/2025-07-standard/Data-Model/IATA-1R-CL-Ontology.ttl) and [API 2.2.0 ontology](https://github.com/IATA-Cargo/ONE-Record/blob/49e8ac1bfdc24d76fddf307e87f36e381b6941b1/2025-07-standard/API-Security/ONE-Record-API-Ontology.ttl) from the July 2025 release directory at commit `49e8ac1bfdc24d76fddf307e87f36e381b6941b1`. These fixed files, rather than a redirecting namespace page, identify the vocabulary used here. The Cargo file reports `owl:versionInfo "3.2"`; the release documentation calls the release 3.2.0.
+
+All JSON examples are illustrative, not evidence of a successful live API exchange. The accompanying example files are extracted from this document. Deployment still requires authenticated identities, published resources, agreed code-list mappings and tests against the participating servers.
+
 All sample identifiers, companies and data are illustrative. Example URIs must be replaced with actual resource URIs returned by the relevant servers. JSON-LD graphs show the resulting relationships, not a standardized batch-publication request.
 
 **Target audience**
@@ -145,6 +154,12 @@ The scenario uses separate stakeholder endpoints, with the shipper as holder of 
 ### ONE Record Standard
 
 This good practice uses the [ONE Record Cargo Data Model 3.2.0 and associated code lists](https://iata-cargo.github.io/ONE-Record/2025-07/Data-Model/concepts/) and the [ONE Record API 2.2.0 specification](https://iata-cargo.github.io/ONE-Record/2025-07/API-Security/). Use the vocabulary distributed with that release. Examples use `cargo:` or `@vocab` for Cargo terms and `api:` for API terms; namespace names are case-sensitive.
+
+#### Code-list references in the examples
+
+Code-list values are identified by stable IRIs, not anonymous embedded definitions. This follows the [ONE Record code-list guidance](https://iata-cargo.github.io/ONE-Record/2025-07/Data-Model/code-lists/). The examples use existing IATA individuals for KGM, CMT, EAW, SHP and CNE. H87 and EUR are not defined individuals in the pinned IATA code-list file, so no IATA URI is invented for them: quantity uses [UN/CEFACT UnitMeasureCode#H87](https://vocabulary.uncefact.org/UnitMeasureCode), currency uses [CurrencyCodeList#EUR](https://vocabulary.uncefact.org/CurrencyCodeList), and country references use [CountryId](https://vocabulary.uncefact.org/CountryId). The receiving systems must support these external lists and their mapping to the required ONE Record code-list types. Custom code definitions belong in a published code-list resource, not a Logistics Object endpoint.
+
+For Address, the exact property in the pinned Cargo file is `textualPostCode` (a string). The examples use that spelling, not `textualPostalCode`, and do not repurpose the deprecated object-valued `postalCode` property.
 
 ### Related Good Practices
 
@@ -401,9 +416,7 @@ The Item example links the Product and physical parcel, preserves the identifier
     "@type": "Value",
     "numericalValue": 1,
     "unit": {
-      "@type": "https://onerecord.iata.org/ns/code-lists/MeasurementUnitCode",
-      "code": "H87",
-      "codeListReference": "UNECE Recommendation 20"
+      "@id": "https://vocabulary.uncefact.org/UnitMeasureCode#H87"
     }
   },
   "weight": {
@@ -417,20 +430,14 @@ The Item example links the Product and physical parcel, preserves the identifier
     "@type": "CurrencyValue",
     "numericalValue": 22.73,
     "currencyUnit": {
-      "@type": "https://onerecord.iata.org/ns/code-lists/CurrencyCode",
-      "code": "EUR",
-      "codeListReference": "ISO 4217"
+      "@id": "https://vocabulary.uncefact.org/CurrencyCodeList#EUR"
     }
   },
   "productionCountry": {
-    "@type": "CodeListElement",
-    "code": "KR",
-    "codeListReference": "https://vocabulary.uncefact.org/CountryId"
+    "@id": "https://vocabulary.uncefact.org/CountryId#KR"
   },
   "targetCountry": {
-    "@type": "CodeListElement",
-    "code": "ES",
-    "codeListReference": "https://vocabulary.uncefact.org/CountryId"
+    "@id": "https://vocabulary.uncefact.org/CountryId#ES"
   },
   "otherIdentifiers": [
     {
@@ -607,11 +614,9 @@ The consolidated graph below illustrates the wider party, address, Waybill, Ship
           "Example Street 1"
         ],
         "cityName": "Hamburg",
-        "textualPostalCode": "20095",
+        "textualPostCode": "20095",
         "country": {
-          "@type": "CodeListElement",
-          "code": "DE",
-          "codeListReference": "https://vocabulary.uncefact.org/CountryId"
+          "@id": "https://vocabulary.uncefact.org/CountryId#DE"
         }
       }
     },
@@ -632,11 +637,9 @@ The consolidated graph below illustrates the wider party, address, Waybill, Ship
           "Example Avenue 10"
         ],
         "cityName": "Berlin",
-        "textualPostalCode": "10115",
+        "textualPostCode": "10115",
         "country": {
-          "@type": "CodeListElement",
-          "code": "DE",
-          "codeListReference": "https://vocabulary.uncefact.org/CountryId"
+          "@id": "https://vocabulary.uncefact.org/CountryId#DE"
         }
       }
     },
@@ -723,9 +726,7 @@ The consolidated graph below illustrates the wider party, address, Waybill, Ship
         "@type": "Value",
         "numericalValue": 2,
         "unit": {
-          "@type": "https://onerecord.iata.org/ns/code-lists/MeasurementUnitCode",
-          "code": "H87",
-          "codeListReference": "UNECE Recommendation 20"
+          "@id": "https://vocabulary.uncefact.org/UnitMeasureCode#H87"
         }
       },
       "weight": {
@@ -739,9 +740,7 @@ The consolidated graph below illustrates the wider party, address, Waybill, Ship
         "@type": "CurrencyValue",
         "numericalValue": 19.99,
         "currencyUnit": {
-          "@type": "https://onerecord.iata.org/ns/code-lists/CurrencyCode",
-          "code": "EUR",
-          "codeListReference": "ISO 4217"
+          "@id": "https://vocabulary.uncefact.org/CurrencyCodeList#EUR"
         }
       },
       "ofProduct": {
@@ -768,9 +767,7 @@ The consolidated graph below illustrates the wider party, address, Waybill, Ship
         "@type": "Value",
         "numericalValue": 1,
         "unit": {
-          "@type": "https://onerecord.iata.org/ns/code-lists/MeasurementUnitCode",
-          "code": "H87",
-          "codeListReference": "UNECE Recommendation 20"
+          "@id": "https://vocabulary.uncefact.org/UnitMeasureCode#H87"
         }
       },
       "weight": {
@@ -784,9 +781,7 @@ The consolidated graph below illustrates the wider party, address, Waybill, Ship
         "@type": "CurrencyValue",
         "numericalValue": 49.9,
         "currencyUnit": {
-          "@type": "https://onerecord.iata.org/ns/code-lists/CurrencyCode",
-          "code": "EUR",
-          "codeListReference": "ISO 4217"
+          "@id": "https://vocabulary.uncefact.org/CurrencyCodeList#EUR"
         }
       },
       "ofProduct": {
@@ -922,7 +917,7 @@ In this model, the **Forwarder acts as the orchestrator** of the process. The Fo
 
 Once the subscription is accepted, the Shipper publishes notifications for the agreed object or event changes. These notifications are triggers, not a substitute for retrieving the authorized authoritative resources. On receipt, Customs performs GET requests for the Piece and linked objects as needed.
 
-This separation of **notification (push)** and **data retrieval (pull)** improves scalability, avoids redundant data transmission, and ensures that Customs always accesses the latest data state.
+This separation of **notification (push)** and **data retrieval (pull)** improves scalability, avoids redundant data transmission, and lets Customs retrieve the current authorized data state when processing a notification.
 
 ---
 
@@ -940,7 +935,7 @@ This separation of **notification (push)** and **data retrieval (pull)** improve
 
 ##### Example: Forwarder subscribes Customs on a Shipper `Piece`
 
-The example registers Customs as subscriber to a Shipper Piece. It can be submitted by Customs directly or by the Forwarder where third-party subscriptions are supported and authorized. The publisher validates the recipient. A subscription does not grant data access; combine it with the appropriate permission decision.
+The example registers Customs as subscriber to a Shipper Piece. It can be submitted by Customs directly or by the Forwarder where third-party subscriptions are supported and authorized. The publisher validates the recipient. A subscription does not grant data access; combine it with the appropriate permission decision. The [API 2.2.0 third-party subscription rules](https://iata-cargo.github.io/ONE-Record/2025-07/API-Security/subscriptions/#subscriptions-with-3rd-parties) permit this pattern, but a publisher may refuse third-party registration. `hasSubscriber` identifies the receiving Organization; its server information determines the notification endpoint. Compact IRIs such as `api:LOGISTICS_OBJECT_IDENTIFIER` in `@id` expand through the declared `api` prefix; they are valid JSON-LD.
 
 ```json
 {
@@ -969,7 +964,9 @@ The example registers Customs as subscriber to a Shipper Piece. It can be submit
   "api:hasTopic": {
     "@type": "http://www.w3.org/2001/XMLSchema#anyURI",
     "@value": "https://shipper.example/logistics-objects/parcel-HWMMEVJMXX3Y"
-  }
+  },
+  "api:notifyRequestStatusChange": true,
+  "api:sendLogisticsObjectBody": false
 }
 ```
 
@@ -996,7 +993,7 @@ This model reflects common eCommerce and PLACI setups where the PLACI-relevant d
 
 The access delegation is **initiated by the Forwarder**, who requests access on behalf of the overall transport and compliance process. While the Forwarder coordinates the interaction with Customs, it does not host the data itself and therefore does not act as the authoritative data source.
 
-The **authoritative data source remains the Shipper**. All data retrieval by the Customs Authority is performed directly against the Shipper’s ONE Record server, ensuring that Customs always accesses the most recent and authoritative version of the logistics data.
+The **authoritative source for the parcel data remains the Shipper**. Customs retrieves those objects from the Shipper, transport objects from their respective holders, and Check results from the assessment provider. A notification triggers retrieval; it does not guarantee that data has remained unchanged since notification.
 
 The read-access example grants only `GET_LOGISTICS_OBJECT` for the referenced resources. It does not automatically cover all linked Items, Products or party data. Request the required scope explicitly.
 
@@ -1038,6 +1035,39 @@ The following JSON example requests read access for Customs to a specific Shippe
 ```
 
 
+
+##### Example: Authorization for the Check backlink
+
+Submit the following additional request to `POST https://shipper.example/access-delegations`. It requests permission to read and submit a Change on this Piece only. It does not grant access until accepted by the Shipper, does not transfer ownership and does not authorize Customs to accept its own Change. Linked Items, Products, Organizations and results need separate read scope. An event publisher additionally needs `POST_LOGISTICS_EVENT`; reading event history requires `GET_LOGISTICS_EVENT` where access control is enforced.
+
+```json
+{
+  "@context": {
+    "api": "https://onerecord.iata.org/ns/api#"
+  },
+  "@type": "api:AccessDelegation",
+  "api:hasDescription": "Request read access and permission to submit Check backlink changes for the assessed Piece",
+  "api:hasPermission": [
+    {
+      "@id": "https://onerecord.iata.org/ns/api#GET_LOGISTICS_OBJECT"
+    },
+    {
+      "@id": "https://onerecord.iata.org/ns/api#PATCH_LOGISTICS_OBJECT"
+    }
+  ],
+  "api:isRequestedFor": [
+    {
+      "@id": "https://customs.example/logistics-objects/organization-customs"
+    }
+  ],
+  "api:notifyRequestStatusChange": true,
+  "api:hasLogisticsObject": [
+    {
+      "@id": "https://shipper.example/logistics-objects/parcel-HWMMEVJMXX3Y"
+    }
+  ]
+}
+```
 
 ### Carrier's process and data
 
@@ -1215,6 +1245,51 @@ Upon receiving a notification that new or updated data is available, customs pul
 | Context | Production / destination country | `Item.productionCountry`, `Item.targetCountry` and relevant routing/party data | KR / ES | These supplement the dataset and are not substitutes for the defined 7+1 fields. |
 
 
+#### Assessment purpose and controlled result conventions
+
+Cargo 3.2 provides `Check.usedTemplate`, `CheckTemplate.templatePurpose` and `CheckTotalResult.passed`. These are used here instead of inferring purpose from a Check URI or interpreting arbitrary prose. Publish each of the following templates separately on the Customs endpoint before linking it; the graph is a compact illustration, not a batch POST format.
+
+```json
+{
+  "@context": {
+    "@vocab": "https://onerecord.iata.org/ns/cargo#"
+  },
+  "@graph": [
+    {
+      "@id": "https://customs.example/logistics-objects/placi-template-v1",
+      "@type": "CheckTemplate",
+      "name": "Pre-loading assessment",
+      "templatePurpose": "PLACI",
+      "version": "1.0"
+    },
+    {
+      "@id": "https://customs.example/logistics-objects/inspection-requirement-template-v1",
+      "@type": "CheckTemplate",
+      "name": "Customs inspection requirement",
+      "templatePurpose": "INSPECTION_REQUIREMENT",
+      "version": "1.0"
+    },
+    {
+      "@id": "https://customs.example/logistics-objects/inspection-outcome-template-v1",
+      "@type": "CheckTemplate",
+      "name": "Customs inspection outcome",
+      "templatePurpose": "INSPECTION_OUTCOME",
+      "version": "1.0"
+    }
+  ]
+}
+```
+
+The following exact, case-sensitive strings form a local implementation profile, not new IATA enumerations or official authority messages. `usedTemplate` identifies the purpose and template version. `checkRemark` retains the exact profile string; it must not contain additional prose. Unknown strings or templates require clarification, not a release decision. A deployment needing interoperable categorical statuses beyond this local profile must agree a structured extension; this guide does not invent a Cargo status property.
+
+| Template purpose | Allowed `checkRemark` values | `passed` convention |
+|---|---|---|
+| PLACI | `PLACI: OK_TO_LOAD`, `PLACI: REQUEST_FOR_INFORMATION`, `PLACI: DO_NOT_LOAD` | `true` only for OK_TO_LOAD; `false` for DO_NOT_LOAD; omit while a referral remains unresolved. |
+| INSPECTION_REQUIREMENT | `INSPECTION_REQUIREMENT: PRESENTATION_REQUIRED`, `INSPECTION_REQUIREMENT: NO_PRESENTATION_REQUIRED` | Omit: a requirement is not a pass/fail assessment. |
+| INSPECTION_OUTCOME | `INSPECTION_OUTCOME: RELEASED`, `INSPECTION_OUTCOME: NOT_RELEASED` | `true` for RELEASED; `false` for NOT_RELEASED, scoped to this inspection only. |
+
+`passed` does not replace the categorical result, resolve a pending referral or establish overall customs release. Preserve the authoritative authority message and legal process independently.
+
 **CheckLO for PLACI**
 
 Pre-loading screening produces an assessment and an outcome. This good practice represents them with Check and CheckTotalResult objects. Customs, or the authorized assessment provider, hosts the authoritative result.
@@ -1242,11 +1317,14 @@ Example `Check` LO (PLACI):
   "checker": {
     "@id": "https://customs.example/logistics-objects/customs-actor"
   },
-  "actionEndTime": "2025-10-06T08:30:00Z"
+  "actionEndTime": "2025-10-06T08:30:00Z",
+  "usedTemplate": {
+    "@id": "https://customs.example/logistics-objects/placi-template-v1"
+  }
 }
 ```
 
-The corresponding CheckTotalResult carries the outcome. The text convention shown here identifies the assessment purpose and label; it is illustrative and not an IATA code-list extension or an official authority message:
+The corresponding CheckTotalResult carries the outcome. The controlled remark below carries the profile outcome, while the Check identifies the purpose through `usedTemplate`. This is not an IATA code-list extension or an official authority message:
 
 ```json
 {
@@ -1261,7 +1339,8 @@ The corresponding CheckTotalResult carries the outcome. The text convention show
   "resultOfCheck": {
     "@id": "https://customs.example/logistics-objects/PLACI-2399393-check"
   },
-  "checkRemark": "PLACI: OK_TO_LOAD"
+  "checkRemark": "PLACI: OK_TO_LOAD",
+  "passed": true
 }
 ```
 Illustrative PLACI outcome labels used in this scenario are:
@@ -1279,11 +1358,22 @@ Recommended rules for this good practice:
 - Consumers identify the applicable result by purpose, issuer and assessment time. Do not mix PLACI outcomes with inspection requirements or select an unrelated Check merely because its timestamp is later.
 - Missing or inconsistent data requires clarification through the responsible process. A failed data retrieval or an absent Check must not be interpreted as an affirmative screening outcome.
 
+#### Applicability, reassessment and supersession
+
+Consumers must determine applicability for the tuple `(checkedObject, assessment purpose/template version, issuing organization)`, not for all Checks on a Piece together. Resolve `checker` through `Actor.associatedOrganization` to its issuing Organization and verify it against the authorized authority for that purpose. `actionEndTime` is the assessment time, not the notification receipt time.
+
+For this implementation profile, the assessment provider maintains an authoritative assessment register with: Check URI, result URI, assessed object URI and revision, template URI/version, issuing Organization URI, effective time, withdrawal state and any explicitly superseded Check URI. These are register fields, not invented Cargo properties. Provide the register through an agreed authenticated integration or retain it in the assessment system; where a consumer cannot obtain the necessary applicability information, automated release must stop for clarification. No standard supersession property is asserted by these examples.
+
+- A later Check supersedes an earlier Check only when the register explicitly says so within the same object, purpose and authorized issuer scope. An inspection requirement does not supersede a PLACI outcome; an inspection outcome does not erase the requirement history.
+- Bind each assessment to the revision or snapshot of the data actually reviewed. If relevant content changes, require reassessment or an explicit authority decision that the existing outcome remains applicable. The backlink-only revision increment is not itself a change to the assessed goods data.
+- Resolve ties, competing authorities, withdrawals and incomplete referrals through the responsible authority. Do not select by timestamp alone or treat missing data as permission to proceed.
+- Preserve older Check/result pairs and the register history. This profile does not use deletion of old links as a substitute for supersession evidence.
+
 **CheckLO for customs inspection status**
 
 Customs inspection information follows the same Check/result pattern. Use separate purposes for the inspection requirement and the outcome after inspection. These examples show alternative assessments rather than a mandatory sequence for every Piece; “no presentation required” is not itself an import-release decision.
 
-The check for the **Presentation required** status:
+The check for the **inspection requirement** (no presentation required in this example):
 ```json
 {
   "@context": {
@@ -1303,7 +1393,10 @@ The check for the **Presentation required** status:
   "checker": {
     "@id": "https://customs.example/logistics-objects/customs-actor"
   },
-  "actionEndTime": "2025-10-06T09:00:00Z"
+  "actionEndTime": "2025-10-06T09:00:00Z",
+  "usedTemplate": {
+    "@id": "https://customs.example/logistics-objects/inspection-requirement-template-v1"
+  }
 }
 ```
 
@@ -1345,7 +1438,10 @@ The check for the **result of the presentation** status:
   "checker": {
     "@id": "https://customs.example/logistics-objects/customs-actor"
   },
-  "actionEndTime": "2025-10-06T12:00:00Z"
+  "actionEndTime": "2025-10-06T12:00:00Z",
+  "usedTemplate": {
+    "@id": "https://customs.example/logistics-objects/inspection-outcome-template-v1"
+  }
 }
 ```
 
@@ -1364,7 +1460,8 @@ The corresponding CheckTotalResult records the outcome of this assessment.
   "resultOfCheck": {
     "@id": "https://customs.example/logistics-objects/Customs-Presentation-2399395-check"
   },
-  "checkRemark": "INSPECTION_OUTCOME: RELEASED"
+  "checkRemark": "INSPECTION_OUTCOME: RELEASED",
+  "passed": true
 }
 ```
 
@@ -1372,11 +1469,11 @@ The corresponding CheckTotalResult records the outcome of this assessment.
 
 Create the Check and result on the assessment provider's endpoint, grant the intended consumers read access, then submit an authorized Change adding the Check URI to the assessed Piece's `checks` property. The PATCH target, `hasLogisticsObject` and operation subject must identify the same Piece. The operation value is the Check URI, not the result URI.
 
-Fetch the Piece's current revision first. The example revision 0 must be replaced with that current revision. Under the [API 2.2.0 Change format](https://iata-cargo.github.io/ONE-Record/2025-07/API-Security/logistics-objects/#change-a-logistics-object), the object-property operation uses the referenced class URI, here `cargo:Check`, as `hasDatatype`.
+Fetch the Piece's current revision immediately before PATCH using GET or HEAD on its current URI, without a historical `at` query. Read `Revision` / `Latest-Revision` (or the corresponding API properties), and re-read if they do not identify the same current state. The example revision 1 is illustrative and must be replaced by the holder's current value; never increment or guess it locally. Under the [API 2.2.0 Change format](https://iata-cargo.github.io/ONE-Record/2025-07/API-Security/logistics-objects/#change-a-logistics-object), the object-property operation uses the referenced class URI, here `cargo:Check`, as `hasDatatype`.
 
 `PATCH https://shipper.example/logistics-objects/parcel-HWMMEVJMXX3Y`
 
-`Content-Type: application/ld+json` and `Accept: application/ld+json`
+`Content-Type: application/ld+json; version=2.2.0` and `Accept: application/ld+json; version=2.2.0`
 ```json
 {
   "@context": {
@@ -1387,13 +1484,16 @@ Fetch the Piece's current revision first. The example revision 0 must be replace
     },
     "api:p": {
       "@type": "xsd:anyURI"
+    },
+    "api:hasRevision": {
+      "@type": "xsd:positiveInteger"
     }
   },
   "@type": "api:Change",
   "api:hasLogisticsObject": {
     "@id": "https://shipper.example/logistics-objects/parcel-HWMMEVJMXX3Y"
   },
-  "api:hasRevision": 0,
+  "api:hasRevision": 1,
   "api:notifyRequestStatusChange": true,
   "api:hasOperation": [
     {
@@ -1416,6 +1516,232 @@ Fetch the Piece's current revision first. The example revision 0 must be replace
 ```
 
 Retain the returned ChangeRequest URI and monitor its outcome. HTTP 201 confirms creation of a request, not execution of the change. Retrieve the Piece after completion to confirm that the backlink was applied. On authorization failure, check the authenticated organization and PATCH permission; on a revision conflict, retrieve and re-evaluate the current object before retrying. Avoid duplicating Checks or links when requests or notifications are retried.
+## API exchange examples and execution checks
+
+These are illustrative exchanges, not recorded server responses. Use the actual authenticated identity and `Authorization` header required by the participating server. All URIs under `.example` must be replaced with resources actually published and returned by their holders. Request API 2.2.0 explicitly. Referenced linked objects must already exist and be accessible; publishing a reference does not create its target.
+
+### Create and retrieve a Logistics Object
+
+Publish independent Logistics Objects separately with `POST /logistics-objects`; omit a new object's `@id` unless the server explicitly supports a client-supplied identifier. This minimal Piece demonstrates the exchange; the earlier Product/Item/Piece examples provide the richer data model. See [Logistics Object creation](https://iata-cargo.github.io/ONE-Record/2025-07/API-Security/logistics-objects/#create-a-logistics-object).
+
+```http
+POST /logistics-objects HTTP/1.1
+Host: shipper.example
+Content-Type: application/ld+json; version=2.2.0
+Accept: application/ld+json; version=2.2.0
+```
+
+```json
+{
+  "@context": {
+    "cargo": "https://onerecord.iata.org/ns/cargo#"
+  },
+  "@type": "cargo:Piece",
+  "cargo:goodsDescription": "Alarm clocks"
+}
+```
+
+```http
+HTTP/1.1 201 Created
+Location: https://shipper.example/logistics-objects/parcel-HWMMEVJMXX3Y
+Type: https://onerecord.iata.org/ns/cargo#Piece
+```
+
+The Location above is illustrative. Store the server's actual returned URI and use it in all subsequent references. GET that URI with the same Accept header; verify the `@id`, type, published values and revision. Create result/template objects and their required links in the same manner. If a pair cannot be published with both directions immediately, add the missing reference through an authorized Change after both objects exist; do not assume inverse links are generated automatically.
+
+### Access-delegation and subscription lifecycle
+
+POST an AccessDelegation body from the earlier examples to the Shipper's `/access-delegations` endpoint with the JSON-LD headers above. A representative creation response is:
+
+```http
+HTTP/1.1 201 Created
+Location: https://shipper.example/action-requests/customs-piece-access
+Type: https://onerecord.iata.org/ns/api#AccessDelegationRequest
+```
+
+GET that Location to inspect `hasRequestStatus`; the holder, not the external requestor, decides acceptance. The [ActionRequest lifecycle](https://iata-cargo.github.io/ONE-Record/2025-07/API-Security/action-requests/) uses `REQUEST_PENDING`, `REQUEST_ACCEPTED`, `REQUEST_REJECTED`, `REQUEST_FAILED` and `REQUEST_REVOKED`. Acceptance can still be followed by execution failure. Verify effective permission with the intended operation as the delegate, not as the Forwarder. For subscriptions, POST the earlier Subscription body to `/subscriptions`, retain the returned SubscriptionRequest Location, and confirm acceptance before relying on update notifications. Do not expose a holder's internal ActionRequest approval endpoint to external stakeholders.
+
+### Receive a backlink-update notification
+
+After the backlink change is applied, the Shipper posts a [Notification](https://iata-cargo.github.io/ONE-Record/2025-07/API-Security/notifications/) to the subscriber's `/notifications` endpoint. The illustrative `isTriggeredBy` identifies the accepted subscription request; retain actual request URIs from earlier responses.
+
+```http
+POST /notifications HTTP/1.1
+Host: customs.example
+Content-Type: application/ld+json; version=2.2.0
+Accept: application/ld+json; version=2.2.0
+```
+
+```json
+{
+  "@context": {
+    "api": "https://onerecord.iata.org/ns/api#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "api:hasChangedProperty": {
+      "@type": "xsd:anyURI"
+    },
+    "api:hasLogisticsObjectType": {
+      "@type": "xsd:anyURI"
+    }
+  },
+  "@type": "api:Notification",
+  "api:hasEventType": {
+    "@id": "https://onerecord.iata.org/ns/api#LOGISTICS_OBJECT_UPDATED"
+  },
+  "api:hasLogisticsObject": {
+    "@id": "https://shipper.example/logistics-objects/parcel-HWMMEVJMXX3Y"
+  },
+  "api:hasLogisticsObjectType": "https://onerecord.iata.org/ns/cargo#Piece",
+  "api:hasChangedProperty": [
+    "https://onerecord.iata.org/ns/cargo#checks"
+  ],
+  "api:isTriggeredBy": {
+    "@id": "https://shipper.example/action-requests/customs-piece-subscription"
+  }
+}
+```
+
+```http
+HTTP/1.1 204 No Content
+```
+
+Then GET the Piece and follow its `checks` references to the authorized assessment endpoint. A 204 acknowledges receipt, not a customs decision or completed downstream processing. Authenticate the sender and deduplicate retries. For a specific-URI subscription the subscriber must know that URI first; an initial `LOGISTICS_OBJECT_AVAILABLE` announcement or another agreed discovery step can provide it. A subscription to an existing Piece is not a mechanism to discover unrelated newly created Pieces.
+
+### Publish an actual handling event
+
+An authorized handling agent posts an [RCS LogisticsEvent](https://iata-cargo.github.io/ONE-Record/2025-07/API-Security/logistics-events/#create-a-logistics-event) to the assessed Piece's event endpoint; it does not PATCH a generic status property. The recording Organization must represent the authenticated publisher or its authorized principal.
+
+```http
+POST /logistics-objects/parcel-HWMMEVJMXX3Y/logistics-events HTTP/1.1
+Host: shipper.example
+Content-Type: application/ld+json; version=2.2.0
+Accept: application/ld+json; version=2.2.0
+```
+
+```json
+{
+  "@context": {
+    "cargo": "https://onerecord.iata.org/ns/cargo#",
+    "cargo:eventDate": {
+      "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
+    },
+    "cargo:creationDate": {
+      "@type": "http://www.w3.org/2001/XMLSchema#dateTime"
+    }
+  },
+  "@type": "cargo:LogisticsEvent",
+  "cargo:creationDate": "2025-10-06T09:10:00Z",
+  "cargo:eventDate": "2025-10-06T09:05:00Z",
+  "cargo:eventCode": {
+    "@id": "https://onerecord.iata.org/ns/code-lists/StatusCode#RCS"
+  },
+  "cargo:eventName": "Consignment received from shipper",
+  "cargo:eventTimeType": {
+    "@id": "https://onerecord.iata.org/ns/cargo#ACTUAL"
+  },
+  "cargo:eventFor": {
+    "@id": "https://shipper.example/logistics-objects/parcel-HWMMEVJMXX3Y"
+  },
+  "cargo:recordingOrganization": {
+    "@id": "https://handling.example/logistics-objects/organization-cha"
+  }
+}
+```
+
+A successful response is `201 Created` with the event URI in Location and Type `https://onerecord.iata.org/ns/cargo#LogisticsEvent`. Retain that URI. Notifications for event receipt use `LOGISTICS_EVENT_RECEIVED`; event publication and a Logistics Object update are distinct operations.
+
+### Represent the ULD and its contents
+
+Loading.loadedUnits identifies the ULD. Its build-up is represented by UnitComposition and Composing, rather than placing a `containedPieces` property on ULD. The graph below shows separately hosted objects and the corresponding reverse links; publish and update them through their actual holders. An identifier in a URI is illustrative; it does not replace the physical ULD identifier or a published code definition.
+
+```json
+{
+  "@context": {
+    "@vocab": "https://onerecord.iata.org/ns/cargo#"
+  },
+  "@graph": [
+    {
+      "@id": "https://carrier.example/logistics-objects/AKE-4711",
+      "@type": "ULD",
+      "uldSerialNumber": "4711",
+      "otherIdentifiers": [
+        {
+          "@type": "OtherIdentifier",
+          "otherIdentifierType": "ULD identification",
+          "textualValue": "AKE4711LH"
+        }
+      ],
+      "inUnitComposition": {
+        "@id": "https://forwarder.example/logistics-objects/unit-composition-4711"
+      }
+    },
+    {
+      "@id": "https://forwarder.example/logistics-objects/unit-composition-4711",
+      "@type": "UnitComposition",
+      "loadingUnit": {
+        "@id": "https://carrier.example/logistics-objects/AKE-4711"
+      },
+      "compositionActions": [
+        {
+          "@id": "https://forwarder.example/logistics-objects/composing-4711-build"
+        }
+      ]
+    },
+    {
+      "@id": "https://forwarder.example/logistics-objects/composing-4711-build",
+      "@type": "Composing",
+      "servedActivity": {
+        "@id": "https://forwarder.example/logistics-objects/unit-composition-4711"
+      },
+      "compositionType": {
+        "@id": "https://onerecord.iata.org/ns/cargo#COMPOSITION"
+      },
+      "composedPieces": [
+        {
+          "@id": "https://forwarder.example/logistics-objects/piece-box-MXJJFNWN44"
+        },
+        {
+          "@id": "https://forwarder.example/logistics-objects/piece-box-MXJJFNWN45"
+        }
+      ]
+    },
+    {
+      "@id": "https://forwarder.example/logistics-objects/piece-box-MXJJFNWN44",
+      "@type": "Piece",
+      "involvedInActions": [
+        {
+          "@id": "https://forwarder.example/logistics-objects/composing-4711-build"
+        }
+      ]
+    },
+    {
+      "@id": "https://forwarder.example/logistics-objects/piece-box-MXJJFNWN45",
+      "@type": "Piece",
+      "involvedInActions": [
+        {
+          "@id": "https://forwarder.example/logistics-objects/composing-4711-build"
+        }
+      ]
+    }
+  ]
+}
+```
+
+The two Piece nodes are partial views of the earlier boxes, not replacement payloads that discard their existing contents. Validate both directions after applying each link: Shipment.pieces / Piece.ofShipment, Product.describedObjects / Item.ofProduct, Piece.containedItems / Item.inPiece, Piece.containedPieces / Piece.inPiece, Check.checkedObject / assessed-object.checks, and Check.checkTotalResult / CheckTotalResult.resultOfCheck. UnitComposition and Composing link the boxes to the ULD used in the carrier's Loading action. Include event times and subsequent decompositions when reconstructing historical physical containment.
+
+### Handle failures without masking them
+
+| Stage | Observable outcome | Required handling |
+|---|---|---|
+| Authentication / authorization | HTTP 401 / 403 | Correct token or identity / obtain permission from the holder. A syntactically valid payload does not override access control. |
+| Payload / media type | HTTP 400 / 415 | Inspect returned Error details, context and negotiated version. |
+| Change submission | HTTP 201 and a ChangeRequest Location | Request created, not proof of application; follow that Location. |
+| Holder decision | `REQUEST_REJECTED` | Inspect reason; do not treat as success or resubmit without resolving it. |
+| Execution after acceptance | `REQUEST_FAILED`, possibly with revision-conflict detail such as code 409 | Fetch the current Piece, compare state, rebuild the Change and resubmit only if still needed. Do not assume every server reports conflicts as an immediate HTTP 409. |
+| Verification | Piece GET shows the intended Check URI under `checks` | Confirm execution and avoid adding the same link twice. A failed GET leaves completion unverified. |
+
+The profile requires idempotent retry handling, an audit trail and explicit completion checks. It does not claim that generic read access authorizes PATCH, that a notification confers access, or that API request acceptance establishes a statutory release.
+
 ## Further optimization potential
 
 ### Potential beyond the 7+1 data elements
@@ -1436,7 +1762,7 @@ This good practice uses Check and CheckTotalResult for assessment outcomes, rath
 
 ### Additional transparency for customs presentation results
 
-For additional transparency after inspection, the scenario may distinguish `PRESENTATION_PERFORMED_RELEASED` and `PRESENTATION_PERFORMED_NOT_RELEASED` as agreed result labels. Record these in a separate inspection-outcome Check/result pair, with the issuer, assessed Piece and time. They are illustrative conventions and do not replace official authority decisions or establish new IATA status codes.
+For additional transparency after inspection, distinguish performed-and-released from performed-but-not-released in a separate inspection-outcome Check/result pair, with issuer, assessed Piece and time. In the controlled profile above, these are `INSPECTION_OUTCOME: RELEASED` and `INSPECTION_OUTCOME: NOT_RELEASED`. Existing interfaces using `PRESENTATION_PERFORMED_RELEASED` or `PRESENTATION_PERFORMED_NOT_RELEASED` must map those aliases explicitly to the profile values. None of these labels replaces an official authority decision or establishes a new IATA status code.
 
 ## Glossary
 See the [ONE Record API glossary](https://iata-cargo.github.io/ONE-Record/2025-07/API-Security/glossary/) for API terminology. Key terms in this guide are Piece (physical handling unit), Item (goods inside a Piece), Product (product description), Shipment (contractual grouping), PLACI (Pre-Loading Advance Cargo Information), ULD (Unit Load Device) and CCS (Cargo Community System).
